@@ -170,7 +170,7 @@ async function handleMessage(request: Request, env: Env, ctx: ExecutionContext, 
         await send("done", { reason: "ok" });
       } catch (e) {
         console.error("chat falló", e);
-        await send("error", { message: "No pude responder en este momento. Podés escribirle directo a Jackeline por WhatsApp.", whatsapp: `https://wa.me/${env.WHATSAPP_NUMBER}` });
+        await send("error", { message: "No pude responder en este momento. Puede escribirle directamente a Jackeline por WhatsApp.", whatsapp: `https://wa.me/${env.WHATSAPP_NUMBER}` });
         await enviarAlerta(env, "Fallo en /message", String(e)).catch(() => {});
         // Queda registrada igual: si ya tenía ficha y no llegó a la cola, el cotejo diario la encuentra.
         await registrarConversacion(env, session);
