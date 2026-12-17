@@ -6,6 +6,8 @@ interface Entrada {
   sinonimos: string[];
   magnitud: string;
   laboratorio: string;
+  /** false: se calibra pero no está en el alcance acreditado ante INACAL. */
+  acreditado?: boolean;
 }
 
 const ENTRADAS: Entrada[] = (alcance as { equipos: Entrada[] }).equipos;
@@ -25,11 +27,21 @@ export function normalizar(s: string): string {
 export function buscarEnAlcance(equipo: string): Entrada | null {
   const q = normalizar(equipo);
   if (!q) return null;
+  // Prioridad: nombre idéntico; después el nombre más largo contenido en la consulta;
+  // por último el nombre más corto que contiene la consulta. Así "data logger" no cae
+  // en "data logger de presión" por el orden de la lista.
+  let mejor: { e: Entrada; puntaje: number } | null = null;
   for (const e of ENTRADAS) {
-    const nombres = [e.equipo, ...e.sinonimos].map(normalizar);
-    if (nombres.some((n) => q.includes(n) || n.includes(q))) return e;
+    for (const n of [e.equipo, ...e.sinonimos].map(normalizar)) {
+      if (!n) continue;
+      let puntaje = 0;
+      if (n === q) puntaje = 10_000;
+      else if (q.includes(n)) puntaje = 1_000 + n.length;
+      else if (n.includes(q)) puntaje = 500 - n.length;
+      if (puntaje > (mejor?.puntaje ?? 0)) mejor = { e, puntaje };
+    }
   }
-  return null;
+  return mejor?.e ?? null;
 }
 
 /** Detecta pedidos que no son calibración (ensayos, certificación, reparación). */
@@ -75,7 +87,7 @@ export function alcanceComoTexto(): string {
   const porLab = new Map<string, string[]>();
   for (const e of ENTRADAS) {
     const arr = porLab.get(e.laboratorio) ?? [];
-    arr.push(`${e.equipo} (${e.magnitud})`);
+    arr.push(`${e.equipo} (${e.magnitud})${e.acreditado === false ? " [no acreditado]" : ""}`);
     porLab.set(e.laboratorio, arr);
   }
   return [...porLab.entries()].map(([lab, eq]) => `- Laboratorio de ${lab}: ${eq.join(", ")}`).join("\n");
