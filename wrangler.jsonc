@@ -42,7 +42,7 @@
         "MAIL_FROM": "tecito@digitalcompi.com",
         "MAIL_TO": "mmendez@digitalcompi.com,mgomez@digitalcompi.com",
         "TURNSTILE_SITEKEY": "REEMPLAZAR_SITEKEY_STAGING",
-        // Cómo se presenta al visitante: "lucia" (asesora virtual, recomendada) o "tecito". A elegir por Matías.
+        // Cómo se presenta al visitante: "lucia" (elegida por Matías el 17/12) o "tecito".
         "PERSONA": "lucia",
         "LIMITE_SESIONES_DIA": "6",
         "LIMITE_MENSAJES_DIA": "80",
@@ -92,7 +92,7 @@
         "MAIL_FROM": "tecito@digitalcompi.com",
         "MAIL_TO": "informes8@testcontrol.com.pe,gcomercial@testcontrol.com.pe,mmendez@digitalcompi.com,mgomez@digitalcompi.com",
         "TURNSTILE_SITEKEY": "REEMPLAZAR_SITEKEY_PRODUCTION",
-        "PERSONA": "tecito",
+        "PERSONA": "lucia",
         "LIMITE_SESIONES_DIA": "6",
         "LIMITE_MENSAJES_DIA": "80",
         "LIMITE_MENSAJES_SESION": "40",

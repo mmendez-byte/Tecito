@@ -30,5 +30,5 @@ const PERSONAS: Record<Persona["clave"], Persona> = {
 };
 
 export function persona(env: Pick<Env, "PERSONA">): Persona {
-  return PERSONAS[(env.PERSONA as Persona["clave"]) ?? "tecito"] ?? PERSONAS.tecito;
+  return PERSONAS[(env.PERSONA as Persona["clave"]) ?? "lucia"] ?? PERSONAS.lucia;
 }

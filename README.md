@@ -55,7 +55,7 @@ Capas, en orden: Turnstile al abrir sesión → límites por visitante (la IP se
 | `LIMITE_MENSAJES_SESION` | 40 | mensajes por conversación |
 | `LIMITE_CANDIDATOS_DIA` | 3 | candidatos por visitante por día antes de marcar «A revisar» |
 
-`PERSONA` elige cómo se presenta: `lucia` («Lucía, asesora virtual de Test & Control») o `tecito`. En los dos casos dice desde el saludo que es un asistente virtual.
+`PERSONA` elige cómo se presenta: `lucia` («Lucía, asesora virtual de Test & Control», la elegida) o `tecito`. En los dos casos dice desde el saludo que es un asistente virtual.
 
 ## Puesta en marcha (una sola vez)
 
