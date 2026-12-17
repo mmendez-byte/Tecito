@@ -46,7 +46,7 @@ describe("registrarConversacion", () => {
     await marcarEntrega(env, s.id, "mail"); // la cola corrió antes que el registro
     await registrarConversacion(env, s);
     await registrarConversacion(env, { ...s, whatsappClicked: true });
-    expect(await entregaHecha(env, s.id)).toEqual({ mail: true, planilla: false });
+    expect(await entregaHecha(env, s.id)).toEqual({ mail: true, planilla: false, syncro: false });
     const r = await env.DB.prepare("SELECT calificacion, whatsapp, creada FROM conversaciones WHERE id = ?").bind(s.id).first();
     expect(r).toEqual({ calificacion: "CALIFICA", whatsapp: 1, creada: s.createdAt });
   });
@@ -54,7 +54,7 @@ describe("registrarConversacion", () => {
   it("no rompe si D1 falla", async () => {
     env.DB = { prepare: () => { throw new Error("D1 caído"); } } as unknown as D1Database;
     await expect(registrarConversacion(env, sesion())).resolves.toBeUndefined();
-    expect(await entregaHecha(env, "x")).toEqual({ mail: false, planilla: false });
+    expect(await entregaHecha(env, "x")).toEqual({ mail: false, planilla: false, syncro: false });
   });
 
   it("acepta sesiones creadas antes de que existieran plataforma, término y página", async () => {

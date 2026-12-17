@@ -1,6 +1,6 @@
 # Tecito
 
-Asistente de chat flotante para el sitio de Test & Control (www.testcontrol.com.pe). Responde con la base de conocimiento del laboratorio, califica la consulta contra el alcance acreditado, deriva a la asesora comercial por WhatsApp con el mensaje armado, y registra el lead en la planilla de seguimiento con su origen.
+Asistente de chat flotante para el sitio de Test & Control (www.testcontrol.com.pe). Es la vía de cotización del sitio: responde con la base de conocimiento del laboratorio, arma la solicitud una pregunta por vez, la califica contra el alcance acreditado y, con RUC válido y WhatsApp con código de país, crea el candidato en Syncro con origen «Tecito». Además avisa por correo y escribe la planilla de seguimiento. El WhatsApp queda solo como salida de emergencia (presupuesto agotado, kill switch, límite alcanzado).
 
 Corre como un Worker de Cloudflare. WordPress solo carga un `<script>`. El proyecto y las decisiones de diseño están en Linear: proyecto **Tecito — asistente calificador del sitio** (equipo TES) y su documento **Decisiones de diseño**.
 
@@ -13,8 +13,13 @@ src/turnstile.ts  verificación del token de Turnstile al abrir sesión
 src/guard.ts      filtro previo al modelo, tope por sesión, presupuesto diario/mensual, kill switch, costos
 src/claude.ts     Haiku con prompt cacheado + herramienta registrar_lead; Sonnet valida los que califican
 src/alcance.ts    chequeo determinístico contra knowledge/alcance.json
-src/lead.ts       texto y link de WhatsApp; encola el lead
-src/queue.ts      consumidor: mail → Apps Script (planilla); cada paso se marca en D1 para no duplicar; reintentos; dead letter
+src/datos.ts      RUC (dígito verificador SUNAT), WhatsApp a E.164, datos que faltan, referencia TC-XXXXXX
+src/limites.ts    límites por visitante y por día (sesiones, mensajes, candidatos); deduplicación por RUC + WhatsApp
+src/horario.ts    horario comercial de Lima y el texto de cuándo le escriben
+src/persona.ts    nombre y presentación del asistente (variable PERSONA)
+src/syncro.ts     alta del candidato en Syncro por service binding (docs/contrato-syncro.md)
+src/lead.ts       texto y link de WhatsApp (salida de emergencia); encola el lead
+src/queue.ts      consumidor: Syncro → mail → Apps Script (planilla); cada paso se marca en D1 para no duplicar; reintentos; dead letter
 src/mail.ts       aviso por correo (binding send_email de Cloudflare)
 src/registro.ts   registro durable de cada conversación en D1; cotejo diario de leads sin entregar
 src/insights.ts   informe semanal para campañas: números de D1 + lectura de Sonnet, por mail a Matías
@@ -39,6 +44,19 @@ Flujo de un mensaje: al cargar cualquier página, el widget guarda la entrada al
 
 Todo se despliega desde GitHub Actions; no hace falta Wrangler en ninguna máquina. El workflow corre typecheck y tests antes de desplegar, y sube los secretos del Worker desde los secretos del repo en cada deploy.
 
+## Protección contra bots y abuso
+
+Capas, en orden: Turnstile al abrir sesión → límites por visitante (la IP se guarda solo como hash con sal) → reglas de rate limiting del WAF → filtro de inyección y tope de mensajes por sesión → presupuesto diario y mensual del Worker → el candidato solo se crea con RUC válido y WhatsApp E.164 que el visitante escribió de verdad en el chat (el modelo no puede inventarlos) → deduplicación de 3 días → más de N candidatos por día desde la misma conexión entran marcados «A revisar».
+
+| Variable (`vars`) | Por defecto | Qué limita |
+|---|---|---|
+| `LIMITE_SESIONES_DIA` | 6 | conversaciones nuevas por visitante por día |
+| `LIMITE_MENSAJES_DIA` | 80 | mensajes por visitante por día |
+| `LIMITE_MENSAJES_SESION` | 40 | mensajes por conversación |
+| `LIMITE_CANDIDATOS_DIA` | 3 | candidatos por visitante por día antes de marcar «A revisar» |
+
+`PERSONA` elige cómo se presenta: `lucia` («Lucía, asesora virtual de Test & Control») o `tecito`. En los dos casos dice desde el saludo que es un asistente virtual.
+
 ## Puesta en marcha (una sola vez)
 
 1. **Token de Cloudflare.** En el panel: My Profile → API Tokens → Create Token, con permisos *Workers Scripts: Edit*, *Workers KV Storage: Edit*, *D1: Edit*, *Queues: Edit*, *Account Settings: Read*. Guardarlo en GitHub como `CLOUDFLARE_API_TOKEN`, y el Account ID como `CLOUDFLARE_ACCOUNT_ID`.
@@ -48,6 +66,8 @@ Todo se despliega desde GitHub Actions; no hace falta Wrangler en ninguna máqui
    - `ANTHROPIC_API_KEY_*`: key del workspace "Test & Control" de la Console (TES-61).
    - `SESSION_SIGNING_KEY_*`: cadena aleatoria larga (`openssl rand -hex 32`).
    - `SHEETS_ENDPOINT_URL_*` y `SHEETS_ENDPOINT_TOKEN_*`: los que entrega Gómez al publicar el Apps Script (TES-58). Pueden faltar en staging; el Worker lo avisa en logs y sigue.
+   - `SYNCRO_INTAKE_TOKEN_*`: cadena aleatoria larga, la misma que se carga en el Worker de Syncro de ese entorno.
+   - **Syncro.** Cuando Syncro publique `POST /interno/tecito/candidatos` (ver `docs/contrato-syncro.md`), descomentar el service binding `SYNCRO` de cada entorno en `wrangler.jsonc`. Sin el binding, staging sigue y avisa en logs; producción no da ningún lead por entregado.
 5. **Correo.** En Cloudflare → Email → Email Sending, verificar el dominio `digitalcompi.com` y crear la dirección `tecito@digitalcompi.com` (registros SPF y DKIM que indica el panel). Sin esto el binding `MAIL` falla y los leads quedan reintentando en la cola.
 6. **Dominio de producción.** `tecito.digitalcompi.com` tiene que estar en una zona de Cloudflare de la cuenta; el deploy crea el registro solo (`custom_domain: true`).
 7. **Rate limiting.** En Cloudflare → Security → WAF → Rate limiting rules, sobre la zona de `digitalcompi.com`: ruta `/message`, 10 requests por minuto por IP, acción *Block* 1 minuto; y una segunda regla de 40 por hora. Son parte de las capas contra bots; el Worker por sí solo no las impone.

@@ -11,6 +11,7 @@
 #   SESSION_SIGNING_KEY_STAGING / SESSION_SIGNING_KEY_PRODUCTION
 #   SHEETS_ENDPOINT_URL_STAGING / SHEETS_ENDPOINT_URL_PRODUCTION
 #   SHEETS_ENDPOINT_TOKEN_STAGING / SHEETS_ENDPOINT_TOKEN_PRODUCTION
+#   SYNCRO_INTAKE_TOKEN_STAGING / SYNCRO_INTAKE_TOKEN_PRODUCTION   (el mismo valor que Syncro guarda para validar a Tecito)
 # Los secretos del Worker se suben en cada deploy con `wrangler secret bulk`, así una rotación
 # es cambiar el valor en GitHub y volver a correr el workflow.
 
@@ -78,7 +79,8 @@ jobs:
             --arg k "$(pick SESSION_SIGNING_KEY)" \
             --arg u "$(pick SHEETS_ENDPOINT_URL)" \
             --arg s "$(pick SHEETS_ENDPOINT_TOKEN)" \
-            '{ANTHROPIC_API_KEY:$a, TURNSTILE_SECRET:$t, SESSION_SIGNING_KEY:$k, SHEETS_ENDPOINT_URL:$u, SHEETS_ENDPOINT_TOKEN:$s}
+            --arg y "$(pick SYNCRO_INTAKE_TOKEN)" \
+            '{ANTHROPIC_API_KEY:$a, TURNSTILE_SECRET:$t, SESSION_SIGNING_KEY:$k, SHEETS_ENDPOINT_URL:$u, SHEETS_ENDPOINT_TOKEN:$s, SYNCRO_INTAKE_TOKEN:$y}
              | with_entries(select(.value != ""))' > /tmp/secrets.json
           npx wrangler secret bulk /tmp/secrets.json --env "$TARGET"
           rm -f /tmp/secrets.json
@@ -95,6 +97,8 @@ jobs:
           SHEETS_ENDPOINT_URL_PRODUCTION: ${{ secrets.SHEETS_ENDPOINT_URL_PRODUCTION }}
           SHEETS_ENDPOINT_TOKEN_STAGING: ${{ secrets.SHEETS_ENDPOINT_TOKEN_STAGING }}
           SHEETS_ENDPOINT_TOKEN_PRODUCTION: ${{ secrets.SHEETS_ENDPOINT_TOKEN_PRODUCTION }}
+          SYNCRO_INTAKE_TOKEN_STAGING: ${{ secrets.SYNCRO_INTAKE_TOKEN_STAGING }}
+          SYNCRO_INTAKE_TOKEN_PRODUCTION: ${{ secrets.SYNCRO_INTAKE_TOKEN_PRODUCTION }}
 
       - name: Smoke test
         run: |

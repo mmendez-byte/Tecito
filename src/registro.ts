@@ -10,7 +10,7 @@ import type { Env, Session } from "./types";
 /** Transcripción, nombre y contacto se borran a los 90 días; la ficha y el origen quedan. */
 export const DIAS_DATOS_PERSONALES = 90;
 
-export type Paso = "mail" | "planilla";
+export type Paso = "mail" | "planilla" | "syncro";
 
 export async function registrarConversacion(env: Env, s: Session): Promise<void> {
   const o = s.origen;
@@ -47,9 +47,11 @@ export async function registrarConversacion(env: Env, s: Session): Promise<void>
     nombre: l?.nombre ?? null,
     contacto: l?.contacto ?? null,
     lead_encolado: s.leadEncolado ?? null,
+    ruc: l?.ruc ?? null,
+    referencia: s.leadEncolado ? `TC-${s.id.replace(/-/g, "").slice(0, 6).toUpperCase()}` : null,
   };
   const cols = Object.keys(fila);
-  // mail_ok y planilla_ok no van en el UPDATE: los escribe solo el consumidor de la cola.
+  // mail_ok, planilla_ok y syncro_ok no van en el UPDATE: los escribe solo el consumidor de la cola.
   const sql =
     `INSERT INTO conversaciones (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")}) ` +
     `ON CONFLICT(id) DO UPDATE SET ${cols.filter((c) => c !== "id").map((c) => `${c} = excluded.${c}`).join(", ")}`;
@@ -63,18 +65,18 @@ export async function registrarConversacion(env: Env, s: Session): Promise<void>
 /** Qué pasos de entrega ya se hicieron para este lead. Si D1 falla, se asume que ninguno. */
 export async function entregaHecha(env: Env, sessionId: string): Promise<Record<Paso, boolean>> {
   try {
-    const r = await env.DB.prepare("SELECT mail_ok, planilla_ok FROM conversaciones WHERE id = ?")
+    const r = await env.DB.prepare("SELECT mail_ok, planilla_ok, syncro_ok FROM conversaciones WHERE id = ?")
       .bind(sessionId)
-      .first<{ mail_ok: string | null; planilla_ok: string | null }>();
-    return { mail: Boolean(r?.mail_ok), planilla: Boolean(r?.planilla_ok) };
+      .first<{ mail_ok: string | null; planilla_ok: string | null; syncro_ok: string | null }>();
+    return { mail: Boolean(r?.mail_ok), planilla: Boolean(r?.planilla_ok), syncro: Boolean(r?.syncro_ok) };
   } catch (e) {
     console.error("D1: no se pudo leer la entrega", sessionId, e);
-    return { mail: false, planilla: false };
+    return { mail: false, planilla: false, syncro: false };
   }
 }
 
-export async function marcarEntrega(env: Env, sessionId: string, paso: Paso): Promise<void> {
-  const col = paso === "mail" ? "mail_ok" : "planilla_ok";
+export async function marcarEntrega(env: Env, sessionId: string, paso: Paso, syncroId?: string): Promise<void> {
+  const col = paso === "mail" ? "mail_ok" : paso === "planilla" ? "planilla_ok" : "syncro_ok";
   const ahora = new Date().toISOString();
   // La cola puede correr antes de que la conversación quede registrada: si no existe la fila, se crea.
   try {
@@ -83,6 +85,9 @@ export async function marcarEntrega(env: Env, sessionId: string, paso: Paso): Pr
     )
       .bind(sessionId, ahora, ahora, ahora)
       .run();
+    if (paso === "syncro" && syncroId) {
+      await env.DB.prepare("UPDATE conversaciones SET syncro_id = ? WHERE id = ?").bind(syncroId, sessionId).run();
+    }
   } catch (e) {
     console.error("D1: no se pudo marcar la entrega", sessionId, paso, e);
   }
@@ -99,6 +104,7 @@ interface Pendiente {
   contacto: string | null;
   mail_ok: string | null;
   planilla_ok: string | null;
+  syncro_ok: string | null;
 }
 
 /**
@@ -109,16 +115,17 @@ interface Pendiente {
 export async function cotejar(env: Env, ahora = new Date()): Promise<{ pendientes: Pendiente[]; borradas: number }> {
   const hace = (ms: number) => new Date(ahora.getTime() - ms).toISOString();
   const conPlanilla = Boolean(env.SHEETS_ENDPOINT_URL);
+  const conSyncro = Boolean(env.SYNCRO);
 
   const { results: pendientes } = await env.DB.prepare(
-    `SELECT id, creada, lead_encolado, empresa, equipo, contacto, mail_ok, planilla_ok
+    `SELECT id, creada, lead_encolado, empresa, equipo, contacto, mail_ok, planilla_ok, syncro_ok
        FROM conversaciones
       WHERE calificacion = 'CALIFICA'
         AND creada >= ? AND creada < ?
-        AND (lead_encolado IS NULL OR mail_ok IS NULL OR (? = 1 AND planilla_ok IS NULL))
+        AND (lead_encolado IS NULL OR mail_ok IS NULL OR (? = 1 AND planilla_ok IS NULL) OR (? = 1 AND syncro_ok IS NULL))
       ORDER BY creada`,
   )
-    .bind(hace(7 * 864e5), hace(30 * 60e3), conPlanilla ? 1 : 0)
+    .bind(hace(7 * 864e5), hace(30 * 60e3), conPlanilla ? 1 : 0, conSyncro ? 1 : 0)
     .all<Pendiente>();
 
   if (pendientes.length) {
@@ -127,6 +134,7 @@ export async function cotejar(env: Env, ahora = new Date()): Promise<{ pendiente
         !p.lead_encolado && "no llegó a la cola",
         p.lead_encolado && !p.mail_ok && "sin mail",
         p.lead_encolado && conPlanilla && !p.planilla_ok && "sin fila en la planilla",
+        p.lead_encolado && conSyncro && !p.syncro_ok && "sin candidato en Syncro",
       ].filter(Boolean);
       return `- ${p.creada.slice(0, 16).replace("T", " ")} UTC · ${p.empresa || "sin empresa"} · ${p.equipo || "—"} · ${p.contacto || "sin contacto"} → ${falta.join(", ")} (sesión ${p.id})`;
     });

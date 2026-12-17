@@ -18,7 +18,7 @@
     { label: "Quiero cotizar una calibración", text: "Quiero cotizar una calibración." },
     { label: "¿Calibran mi equipo?", text: "Quiero saber si calibran un equipo que tengo." },
     { label: "Consulta sobre certificados", text: "Tengo una consulta sobre los certificados de calibración." },
-    { label: "Hablar con Jackeline", text: "Quiero hablar con una asesora comercial." },
+    { label: "Hablar con una asesora", text: "Quiero hablar con una asesora comercial." },
   ];
 
   const LINEAS = {
@@ -30,7 +30,7 @@
   };
 
   // ---------- Estado ----------
-  let state = { token: null, sessionId: null, enabled: true, whatsapp: null, linea: "" };
+  let state = { token: null, sessionId: null, enabled: true, whatsapp: null, linea: "", persona: null, limite: false };
   let sessionExp = 0;
   let historial = []; // lo que se ve en la ventana, para seguir la conversación en otra página del sitio
   let busy = false;
@@ -117,11 +117,20 @@
     if (!started) {
       started = true;
       await ensureSession();
+      aplicarPersona();
       if (historial.length) renderHistorial(); else renderIntro();
     }
     textarea.focus();
   }
   function close() { root.classList.remove("tc-open"); }
+
+  // El nombre y el rol vienen del Worker (variable PERSONA). Siempre dice que es un asistente virtual.
+  function aplicarPersona() {
+    const p = state.persona; if (!p) return;
+    root.querySelector(".tc-title").textContent = p.nombre;
+    root.querySelector(".tc-subtitle").textContent = p.rol.charAt(0).toUpperCase() + p.rol.slice(1);
+    win.setAttribute("aria-label", p.nombre + ", " + p.rol);
+  }
 
   async function ensureSession() {
     const saved = safeJson(localStorage.getItem(STORAGE_KEY));
@@ -136,9 +145,13 @@
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ url: entrada.url, referrer: entrada.referrer, pagina: location.href, turnstile }),
     });
-    if (!res.ok) { state.enabled = false; return; }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      state.enabled = false; state.limite = res.status === 429; if (err.whatsapp) state.whatsapp = err.whatsapp;
+      return;
+    }
     const data = await res.json();
-    state = { token: data.token, sessionId: data.sessionId, enabled: data.enabled, whatsapp: data.whatsapp, linea: data.linea || "" };
+    state = { token: data.token, sessionId: data.sessionId, enabled: data.enabled, whatsapp: data.whatsapp, linea: data.linea || "", persona: data.persona || null, limite: false };
     sessionExp = Date.now() + 5 * 3600e3;
     historial = [];
     guardarSesion();
@@ -171,9 +184,14 @@
     const intro = document.createElement("div");
     intro.className = "tc-intro";
     const lineaTxt = LINEAS[state.linea] ? ` Veo que le interesan ${LINEAS[state.linea]}.` : "";
-    intro.innerHTML = `<p>Hola, soy Tecito.${lineaTxt} Puedo ayudarle a saber si calibramos su equipo y comunicarle con nuestra asesora comercial. ¿Qué necesita?</p>`;
+    const saludo = state.persona ? state.persona.saludo : "Hola, soy el asistente virtual de Test & Control. Le ayudo a cotizar la calibración de sus equipos. ¿Qué equipo necesita calibrar?";
+    const p = document.createElement("p");
+    p.textContent = lineaTxt ? saludo.replace(/¿Qué equipo necesita calibrar\?$/, lineaTxt.trim() + " ¿Qué equipo necesita calibrar?") : saludo;
+    intro.appendChild(p);
     if (!state.enabled) {
-      intro.innerHTML = `<p>En este momento el asistente no está disponible. Puede escribirle directamente a nuestra asesora comercial.</p>`;
+      intro.innerHTML = state.limite
+        ? `<p>Hoy ya recibimos muchas consultas desde esta conexión. Para continuar, puede escribirle directamente a nuestra asesora comercial.</p>`
+        : `<p>En este momento el asistente no está disponible. Puede escribirle directamente a nuestra asesora comercial.</p>`;
       intro.appendChild(waButton(state.whatsapp, ""));
       form.hidden = true;
     } else {
@@ -190,6 +208,7 @@
   function renderHistorial() {
     historial.forEach((h) => {
       if (h.handoff) renderHandoff(h.handoff, true);
+      else if (h.registered) renderRegistrado(h.registered, true);
       else addMsg(h.role, h.text);
     });
   }
@@ -225,6 +244,30 @@
     if (!restaurado && window.gtag && data.lead) window.gtag("event", "tecito_lead_calificado");
   }
 
+  // Cierre cuando la solicitud quedó registrada: referencia, lo que pidió y cuándo le escriben. Sin WhatsApp.
+  function renderRegistrado(data, restaurado) {
+    const box = document.createElement("div");
+    box.className = "tc-registered";
+    const l = data.lead || {};
+    const filas = [
+      ["Referencia", data.referencia],
+      ["Empresa", [l.empresa, l.ruc && "RUC " + l.ruc].filter(Boolean).join(" · ")],
+      ["Equipo", [l.cantidad, l.equipo, l.rango && "(" + l.rango + ")"].filter(Boolean).join(" ")],
+      ["Servicio", [l.servicio, l.ciudad].filter(Boolean).join(", ")],
+      ["Contacto", [l.nombre, l.whatsapp].filter(Boolean).join(" · ")],
+    ].filter((f) => f[1]);
+    const t = document.createElement("div"); t.className = "tc-registered-title"; t.textContent = "Solicitud registrada"; box.appendChild(t);
+    const dl = document.createElement("dl");
+    filas.forEach(([k, v]) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dl.appendChild(dt); dl.appendChild(dd); });
+    box.appendChild(dl);
+    const m = document.createElement("p"); m.textContent = data.mensaje; box.appendChild(m);
+    const otra = document.createElement("button"); otra.type = "button"; otra.className = "tc-shortcut"; otra.textContent = "Hacer otra consulta";
+    otra.addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); historial = []; state.token = null; body.innerHTML = ""; started = false; form.hidden = false; open(); });
+    box.appendChild(otra);
+    body.appendChild(box); form.hidden = true; scroll();
+    if (!restaurado && window.gtag) window.gtag("event", "tecito_solicitud_registrada");
+  }
+
   function scroll() { body.scrollTop = body.scrollHeight; }
 
   // ---------- Envío ----------
@@ -241,7 +284,7 @@
     busy = true; sendBtn.disabled = true;
     addMsg("user", text);
     recordar({ role: "user", text });
-    const typing = document.createElement("div"); typing.className = "tc-typing"; typing.textContent = "Tecito está escribiendo…"; body.appendChild(typing); scroll();
+    const typing = document.createElement("div"); typing.className = "tc-typing"; typing.textContent = (state.persona ? state.persona.nombre : "El asistente") + " está escribiendo…"; body.appendChild(typing); scroll();
 
     let bot = null;
     // Guarda el texto de Tecito antes de lo que venga después (el handoff), para restaurarlo en el mismo orden.
@@ -267,6 +310,7 @@
           if (!ev || !data) continue;
           if (ev === "text") { typing.remove(); if (!bot) bot = addMsg("bot", ""); bot.textContent += data.delta; scroll(); }
           else if (ev === "handoff") { typing.remove(); cerrarBot(); renderHandoff(data); recordar({ handoff: data }); }
+          else if (ev === "registered") { typing.remove(); cerrarBot(); renderRegistrado(data); recordar({ registered: data }); }
           else if (ev === "error") { typing.remove(); addMsg("bot", data.message); if (data.whatsapp) body.appendChild(waButton(data.whatsapp, "")); }
         }
       }

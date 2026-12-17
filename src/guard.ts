@@ -1,3 +1,4 @@
+import { persona } from "./persona";
 import type { Env, Session } from "./types";
 
 /**
@@ -33,7 +34,7 @@ export async function guardMessage(env: Env, session: Session, text: string): Pr
   }
 
   if (looksLikeInjection(clean)) {
-    return { ok: false, reason: "injection", message: "Soy Tecito, el asistente de Test & Control. Puedo ayudarle con la calibración de sus equipos. ¿Qué necesita?" };
+    return { ok: false, reason: "injection", message: `Soy ${persona(env).nombre}, ${persona(env).rol}. Puedo ayudarle con la calibración de sus equipos. ¿Qué necesita?` };
   }
 
   if (!looksSpanish(clean)) {

@@ -5,6 +5,8 @@ export interface Env {
   LEADS: Queue<LeadMessage>;
   MAIL: SendEmail;
   DB: D1Database;
+  /** Service binding al Worker de Syncro. Sin él (dev/staging sin conectar) el candidato no se da de alta. */
+  SYNCRO?: Fetcher;
 
   // Vars (wrangler.jsonc)
   ENVIRONMENT: "dev" | "staging" | "production";
@@ -18,6 +20,12 @@ export interface Env {
   MAIL_FROM: string;
   MAIL_TO: string;
   TURNSTILE_SITEKEY: string;
+  /** "lucia" o "tecito": cómo se presenta el asistente al visitante. */
+  PERSONA?: string;
+  LIMITE_SESIONES_DIA?: string;
+  LIMITE_MENSAJES_DIA?: string;
+  LIMITE_MENSAJES_SESION?: string;
+  LIMITE_CANDIDATOS_DIA?: string;
 
   // Secretos (wrangler secret put / GitHub Actions)
   ANTHROPIC_API_KEY: string;
@@ -25,6 +33,7 @@ export interface Env {
   SESSION_SIGNING_KEY: string;
   SHEETS_ENDPOINT_URL: string;
   SHEETS_ENDPOINT_TOKEN: string;
+  SYNCRO_INTAKE_TOKEN?: string;
 }
 
 export type Calificacion = "CALIFICA" | "FUERA DE ALCANCE" | "SIN RESPUESTA" | "NO ES LEAD";
@@ -73,6 +82,10 @@ export interface Session {
   /** Cuándo se encoló el lead para mail y planilla; el cotejo diario lo busca. */
   leadEncolado?: string;
   whatsappClicked?: boolean;
+  /** Hash de la IP con sal (para los límites por visitante); la IP no se guarda. */
+  visitante?: string;
+  /** Veces que el servidor rechazó los datos de contacto que propuso el modelo. */
+  datosRechazados?: number;
 }
 
 export interface Lead {
@@ -88,6 +101,14 @@ export interface Lead {
   motivo: MotivoPerdida;
   tipoCliente: string;
   resumen: string;
+  /** RUC (11 dígitos, validado con el dígito verificador de SUNAT). */
+  ruc?: string;
+  /** WhatsApp en E.164 (+51987654321). */
+  whatsapp?: string;
+  cargo?: string;
+  rango?: string;
+  servicio?: "laboratorio" | "en planta" | "";
+  preguntoPrecio?: boolean;
 }
 
 export interface LeadMessage {
@@ -96,4 +117,9 @@ export interface LeadMessage {
   lead: Lead;
   origen: Origen;
   whatsappText: string;
+  referencia?: string;
+  fueraDeHorario?: boolean;
+  duplicadoDe?: string | null;
+  /** Motivo para que Syncro lo marque «A revisar» en vez de calificado. */
+  revisar?: string | null;
 }

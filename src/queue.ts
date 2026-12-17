@@ -1,9 +1,12 @@
 import { enviarAlerta, enviarAvisoLead } from "./mail";
 import { entregaHecha, marcarEntrega } from "./registro";
+import { enviarASyncro, ErrorPermanente } from "./syncro";
 import type { Env, LeadMessage } from "./types";
 
 /**
  * Consumidor de la cola de leads. Por cada lead que califica:
+ *  0. da de alta el candidato en Syncro (contrato v1): es la vía principal desde que el asistente
+ *     reemplaza al WhatsApp y al formulario del sitio. Un 4xx de Syncro no se reintenta: se avisa.
  *  1. manda el mail de aviso (TES-59): va primero porque es lo que hace que el equipo comercial
  *     tome la consulta en el momento, aunque la planilla esté caída
  *  2. escribe la fila en la planilla de Jackeline (Apps Script, TES-58)
@@ -20,6 +23,19 @@ export async function consumirLeads(batch: MessageBatch<LeadMessage>, env: Env):
     const hecho = await entregaHecha(env, id);
     const errores: string[] = [];
 
+    if (!hecho.syncro) {
+      try {
+        const syncroId = await enviarASyncro(env, m.body);
+        if (syncroId) await marcarEntrega(env, id, "syncro", syncroId);
+      } catch (e) {
+        if (e instanceof ErrorPermanente) {
+          await marcarEntrega(env, id, "syncro", "rechazado");
+          await enviarAlerta(env, "Syncro rechazó un candidato de Tecito", `${e.message}\n\n${JSON.stringify(m.body, null, 2)}`).catch(() => {});
+        } else {
+          errores.push(`syncro: ${(e as Error).message}`);
+        }
+      }
+    }
     if (!hecho.mail) {
       try {
         await enviarAvisoLead(env, m.body);
