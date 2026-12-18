@@ -103,8 +103,10 @@ export interface Lead {
   resumen: string;
   /** RUC (11 dígitos, validado con el dígito verificador de SUNAT). */
   ruc?: string;
-  /** WhatsApp en E.164 (+51987654321). */
-  whatsapp?: string;
+  /** Teléfono en E.164 (+51987654321). Con el correo, basta uno de los dos. */
+  telefono?: string;
+  /** Correo electrónico en minúsculas. */
+  correo?: string;
   cargo?: string;
   rango?: string;
   servicio?: "laboratorio" | "en planta" | "";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { datosParaCandidato, normalizarWhatsapp, pedirDatosFaltantes, referenciaDeSesion, rucValido } from "../src/datos";
+import { datosParaCandidato, normalizarCorreo, normalizarTelefono, pedirDatosFaltantes, referenciaDeSesion, rucValido } from "../src/datos";
 import { cuandoLeEscriben, enHorario } from "../src/horario";
 
 describe("rucValido", () => {
@@ -16,32 +16,45 @@ describe("rucValido", () => {
   });
 });
 
-describe("normalizarWhatsapp", () => {
+describe("normalizarTelefono", () => {
   it("celular peruano de 9 dígitos: le agrega +51", () => {
-    expect(normalizarWhatsapp("987 654 321")).toBe("+51987654321");
-    expect(normalizarWhatsapp("51987654321")).toBe("+51987654321");
-    expect(normalizarWhatsapp("+51 987-654-321")).toBe("+51987654321");
+    expect(normalizarTelefono("987 654 321")).toBe("+51987654321");
+    expect(normalizarTelefono("51987654321")).toBe("+51987654321");
+    expect(normalizarTelefono("+51 987-654-321")).toBe("+51987654321");
   });
   it("respeta el código de país de otros países", () => {
-    expect(normalizarWhatsapp("+56 9 8765 4321")).toBe("+56987654321");
-    expect(normalizarWhatsapp("0056987654321")).toBe("+56987654321");
+    expect(normalizarTelefono("+56 9 8765 4321")).toBe("+56987654321");
+    expect(normalizarTelefono("0056987654321")).toBe("+56987654321");
   });
   it("rechaza fijos peruanos, números cortos y texto", () => {
-    expect(normalizarWhatsapp("12345")).toBeNull();
-    expect(normalizarWhatsapp("+51 1 4567890")).toBeNull();
-    expect(normalizarWhatsapp("014567890")).toBeNull();
-    expect(normalizarWhatsapp("no tengo")).toBeNull();
+    expect(normalizarTelefono("12345")).toBeNull();
+    expect(normalizarTelefono("+51 1 4567890")).toBeNull();
+    expect(normalizarTelefono("014567890")).toBeNull();
+    expect(normalizarTelefono("no tengo")).toBeNull();
+  });
+});
+
+describe("normalizarCorreo", () => {
+  it("acepta un correo y lo pasa a minúsculas", () => {
+    expect(normalizarCorreo(" Ana.Torres@Minera.com.pe ")).toBe("ana.torres@minera.com.pe");
+  });
+  it("rechaza lo que no es un correo", () => {
+    expect(normalizarCorreo("ana@minera")).toBeNull();
+    expect(normalizarCorreo("ana torres")).toBeNull();
   });
 });
 
 describe("datosParaCandidato", () => {
-  it("pide RUC y WhatsApp válidos antes de crear el candidato", () => {
-    const f = datosParaCandidato({ equipo: "manómetro", nombre: "Ana", ruc: "20604183725", whatsapp: "123" });
-    expect(f).toEqual({ ok: false, faltan: ["ruc", "whatsapp"] });
+  it("pide un teléfono o un correo, y el RUC, antes de crear el candidato", () => {
+    const f = datosParaCandidato({ equipo: "manómetro", nombre: "Ana", ruc: "20604183725", telefono: "123" });
+    expect(f).toEqual({ ok: false, faltan: ["contacto", "ruc"] });
     expect(pedirDatosFaltantes(f)).toBe(
-      "Para registrar su solicitud necesito el RUC de su empresa (11 dígitos) y un WhatsApp con código de país, por ejemplo +51 987 654 321. ¿Me lo indica, por favor?",
+      "Para registrar su solicitud necesito un número de teléfono o un correo electrónico para comunicarnos con usted y el RUC de su empresa (11 dígitos). ¿Me lo indica, por favor?",
     );
-    expect(datosParaCandidato({ equipo: "manómetro", nombre: "Ana", ruc: "20604183724", whatsapp: "987654321" }).ok).toBe(true);
+  });
+  it("alcanza con un solo dato de contacto: teléfono o correo", () => {
+    expect(datosParaCandidato({ equipo: "manómetro", nombre: "Ana", ruc: "20604183724", telefono: "987654321" }).ok).toBe(true);
+    expect(datosParaCandidato({ equipo: "manómetro", nombre: "Ana", ruc: "20604183724", correo: "ana@minera.com.pe" }).ok).toBe(true);
   });
   it("la referencia sale de la sesión", () => {
     expect(referenciaDeSesion("a1b2c3d4-0000-0000-0000-000000000000")).toBe("TC-A1B2C3");

@@ -29,6 +29,9 @@
 .tc-bubble img, .tc-bubble svg { width: 36px; height: 36px; border-radius: 50%; background: #fff; }
 .tc-bubble .tc-bubble-label { white-space: nowrap; }
 @media (max-width: 640px) { .tc-bubble .tc-bubble-label { display: none; } .tc-bubble { padding: 8px; } }
+/* Conversación empezada y ventana cerrada: la burbuja dice que se retoma, también en celular. */
+#tecito-root.tc-cont .tc-bubble .tc-bubble-label { display: inline; }
+@media (max-width: 640px) { #tecito-root.tc-cont .tc-bubble { padding: 8px 14px 8px 8px; } }
 
 /* Ventana */
 .tc-window {

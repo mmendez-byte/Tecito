@@ -14,19 +14,13 @@
   const MAX_HISTORIAL = 60;
   const AVATAR = BASE + "/avatar.svg"; // reemplazar por el personaje Tecito cuando esté el SVG
 
-  const SHORTCUTS = [
-    { label: "Quiero cotizar una calibración", text: "Quiero cotizar una calibración." },
-    { label: "¿Calibran mi equipo?", text: "Quiero saber si calibran un equipo que tengo." },
-    { label: "Consulta sobre certificados", text: "Tengo una consulta sobre los certificados de calibración." },
-    { label: "Hablar con una asesora", text: "Quiero hablar con una asesora comercial." },
-  ];
-
+  // La conversación arranca como la charla de una persona: sin botones de opciones ni pasos.
   const LINEAS = {
-    electrica: "equipos eléctricos (multímetros, pinzas amperimétricas, medidores de aislamiento)",
-    presion: "equipos de presión (manómetros, transmisores)",
-    temperatura: "equipos de temperatura (termómetros, dataloggers, hornos)",
-    masa: "balanzas y pesas",
-    longitud: "instrumentos de longitud (pie de rey, micrómetros)",
+    electrica: "sus equipos eléctricos",
+    presion: "sus equipos de presión",
+    temperatura: "sus equipos de temperatura",
+    masa: "sus balanzas y pesas",
+    longitud: "sus instrumentos de longitud",
   };
 
   // ---------- Estado ----------
@@ -105,6 +99,11 @@
   const tsBox = root.querySelector(".tc-turnstile");
 
   bubble.addEventListener("click", open);
+  // Si el visitante ya conversó (en esta página o en otra del sitio), la burbuja invita a retomar.
+  (function () {
+    const saved = safeJson(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.exp > Date.now()) actualizarBurbuja(saved.historial, saved.state && saved.state.persona);
+  })();
   root.querySelector(".tc-close").addEventListener("click", close);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("tc-open")) close(); });
   form.addEventListener("submit", (e) => { e.preventDefault(); submit(); });
@@ -122,7 +121,15 @@
     }
     textarea.focus();
   }
-  function close() { root.classList.remove("tc-open"); }
+  function close() { root.classList.remove("tc-open"); actualizarBurbuja(historial, state.persona); }
+
+  function actualizarBurbuja(h, p) {
+    const sigue = Array.isArray(h) && h.some((x) => x.role === "user") && !h.some((x) => x.registered);
+    const nombre = p && p.nombre ? p.nombre : "el asistente";
+    root.classList.toggle("tc-cont", sigue);
+    bubble.querySelector(".tc-bubble-label").textContent = sigue ? "Seguir con " + nombre : "¿Le ayudamos con una calibración?";
+    bubble.setAttribute("aria-label", sigue ? "Seguir la conversación con " + nombre + ", queda donde la dejó" : "Abrir el asistente de Test & Control");
+  }
 
   // El nombre y el rol vienen del Worker (variable PERSONA). Siempre dice que es un asistente virtual.
   function aplicarPersona() {
@@ -181,28 +188,29 @@
 
   // ---------- Render ----------
   function renderIntro() {
-    const intro = document.createElement("div");
-    intro.className = "tc-intro";
-    const lineaTxt = LINEAS[state.linea] ? ` Veo que le interesan ${LINEAS[state.linea]}.` : "";
-    const saludo = state.persona ? state.persona.saludo : "Hola, soy el asistente virtual de Test & Control. Le ayudo a cotizar la calibración de sus equipos. ¿Qué equipo necesita calibrar?";
-    const p = document.createElement("p");
-    p.textContent = lineaTxt ? saludo.replace(/¿Qué equipo necesita calibrar\?$/, lineaTxt.trim() + " ¿Qué equipo necesita calibrar?") : saludo;
-    intro.appendChild(p);
     if (!state.enabled) {
+      const intro = document.createElement("div");
+      intro.className = "tc-intro";
       intro.innerHTML = state.limite
         ? `<p>Hoy ya recibimos muchas consultas desde esta conexión. Para continuar, puede escribirle directamente a nuestra asesora comercial.</p>`
         : `<p>En este momento el asistente no está disponible. Puede escribirle directamente a nuestra asesora comercial.</p>`;
       intro.appendChild(waButton(state.whatsapp, ""));
       form.hidden = true;
-    } else {
-      SHORTCUTS.forEach((s) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "tc-shortcut"; b.textContent = s.label;
-        b.addEventListener("click", () => { intro.remove(); send(s.text); });
-        intro.appendChild(b);
-      });
+      body.appendChild(intro);
+      return;
     }
-    body.appendChild(intro);
+    // El saludo queda en el historial para que se vea igual al volver o al cambiar de página.
+    const texto = saludo();
+    addMsg("bot", texto);
+    recordar({ role: "bot", text: texto });
+  }
+
+  function saludo() {
+    const h = new Date().getHours();
+    const hola = h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+    const base = state.persona ? state.persona.saludo : "soy el asistente virtual de Test & Control. ¿Con quién tengo el gusto?";
+    const linea = LINEAS[state.linea] ? `Con gusto le ayudo con la calibración de ${LINEAS[state.linea]}. ` : "";
+    return `${hola}, ${base.replace(/¿Con quién tengo el gusto\?$/, linea + "¿Con quién tengo el gusto?")}`;
   }
 
   function renderHistorial() {
@@ -254,7 +262,7 @@
       ["Empresa", [l.empresa, l.ruc && "RUC " + l.ruc].filter(Boolean).join(" · ")],
       ["Equipo", [l.cantidad, l.equipo, l.rango && "(" + l.rango + ")"].filter(Boolean).join(" ")],
       ["Servicio", [l.servicio, l.ciudad].filter(Boolean).join(", ")],
-      ["Contacto", [l.nombre, l.whatsapp].filter(Boolean).join(" · ")],
+      ["Contacto", [l.nombre, l.telefono, l.correo].filter(Boolean).join(" · ")],
     ].filter((f) => f[1]);
     const t = document.createElement("div"); t.className = "tc-registered-title"; t.textContent = "Solicitud registrada"; box.appendChild(t);
     const dl = document.createElement("dl");
@@ -262,7 +270,7 @@
     box.appendChild(dl);
     const m = document.createElement("p"); m.textContent = data.mensaje; box.appendChild(m);
     const otra = document.createElement("button"); otra.type = "button"; otra.className = "tc-shortcut"; otra.textContent = "Hacer otra consulta";
-    otra.addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); historial = []; state.token = null; body.innerHTML = ""; started = false; form.hidden = false; open(); });
+    otra.addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); historial = []; state.token = null; body.innerHTML = ""; started = false; form.hidden = false; actualizarBurbuja([], state.persona); open(); });
     box.appendChild(otra);
     body.appendChild(box); form.hidden = true; scroll();
     if (!restaurado && window.gtag) window.gtag("event", "tecito_solicitud_registrada");
@@ -275,7 +283,6 @@
     const t = textarea.value.trim();
     if (!t || busy) return;
     textarea.value = ""; textarea.style.height = "auto";
-    const intro = body.querySelector(".tc-intro"); if (intro) intro.remove();
     send(t);
   }
 

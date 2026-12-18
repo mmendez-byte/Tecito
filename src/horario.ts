@@ -15,12 +15,12 @@ export function enHorario(ahora = new Date()): boolean {
   return dia >= 1 && dia <= 5 && minutos >= INICIO_MIN && minutos < FIN_MIN;
 }
 
-/** Cuándo le escribe la asesora comercial, dicho de usted, para el cierre de la conversación. */
+/** Cuándo se comunica la asesora comercial, dicho de usted, para el cierre de la conversación. */
 export function cuandoLeEscriben(ahora = new Date()): string {
-  if (enHorario(ahora)) return "Jackeline, nuestra asesora comercial, le escribe por WhatsApp en el transcurso del día.";
+  if (enHorario(ahora)) return "Jackeline, nuestra asesora comercial, se comunica con usted en el transcurso del día.";
   const { dia, minutos } = horaLima(ahora);
   const antesDeAbrir = dia >= 1 && dia <= 5 && minutos < INICIO_MIN;
-  if (antesDeAbrir) return "Jackeline, nuestra asesora comercial, le escribe por WhatsApp hoy desde las 8:30.";
+  if (antesDeAbrir) return "Jackeline, nuestra asesora comercial, se comunica con usted hoy desde las 8:30.";
   const proximo = dia === 5 || dia === 6 || dia === 0 ? "el lunes" : "mañana";
-  return `Jackeline, nuestra asesora comercial, le escribe por WhatsApp ${proximo} desde las 8:30.`;
+  return `Jackeline, nuestra asesora comercial, se comunica con usted ${proximo} desde las 8:30.`;
 }

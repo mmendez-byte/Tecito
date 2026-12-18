@@ -18,14 +18,14 @@ const PERSONAS: Record<Persona["clave"], Persona> = {
     nombre: "Lucía",
     rol: "asesora virtual de Test & Control",
     saludo:
-      "Buenos días, soy Lucía, la asesora virtual de Test & Control. Le ayudo a cotizar la calibración de sus equipos y dejo su solicitud registrada para nuestra asesora comercial. ¿Qué equipo necesita calibrar?",
+      "soy Lucía, asesora virtual de Test & Control. ¿Con quién tengo el gusto?",
   },
   tecito: {
     clave: "tecito",
     nombre: "Tecito",
     rol: "asistente virtual de Test & Control",
     saludo:
-      "Hola, soy Tecito, el asistente virtual de Test & Control. Le ayudo a cotizar la calibración de sus equipos y dejo su solicitud registrada para nuestra asesora comercial. ¿Qué equipo necesita calibrar?",
+      "soy Tecito, asistente virtual de Test & Control. ¿Con quién tengo el gusto?",
   },
 };
 

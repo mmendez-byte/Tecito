@@ -1,6 +1,6 @@
 # Tecito
 
-Asistente de chat flotante para el sitio de Test & Control (www.testcontrol.com.pe). Es la vía de cotización del sitio: responde con la base de conocimiento del laboratorio, arma la solicitud una pregunta por vez, la califica contra el alcance acreditado y, con RUC válido y WhatsApp con código de país, crea el candidato en Syncro con origen «Tecito». Además avisa por correo y escribe la planilla de seguimiento. El WhatsApp queda solo como salida de emergencia (presupuesto agotado, kill switch, límite alcanzado).
+Asistente de chat flotante para el sitio de Test & Control (www.testcontrol.com.pe). Es la vía de cotización del sitio: responde con la base de conocimiento del laboratorio, arma la solicitud una pregunta por vez, la califica contra el alcance acreditado y, con RUC válido y un teléfono o un correo, crea el candidato en Syncro con origen «Tecito». Además avisa por correo y escribe la planilla de seguimiento. El WhatsApp queda solo como salida de emergencia (presupuesto agotado, kill switch, límite alcanzado).
 
 Corre como un Worker de Cloudflare. WordPress solo carga un `<script>`. El proyecto y las decisiones de diseño están en Linear: proyecto **Tecito — asistente calificador del sitio** (equipo TES) y su documento **Decisiones de diseño**.
 
@@ -13,8 +13,8 @@ src/turnstile.ts  verificación del token de Turnstile al abrir sesión
 src/guard.ts      filtro previo al modelo, tope por sesión, presupuesto diario/mensual, kill switch, costos
 src/claude.ts     Haiku con prompt cacheado + herramienta registrar_lead; Sonnet valida los que califican
 src/alcance.ts    chequeo determinístico contra knowledge/alcance.json
-src/datos.ts      RUC (dígito verificador SUNAT), WhatsApp a E.164, datos que faltan, referencia TC-XXXXXX
-src/limites.ts    límites por visitante y por día (sesiones, mensajes, candidatos); deduplicación por RUC + WhatsApp
+src/datos.ts      RUC (dígito verificador SUNAT), teléfono a E.164, correo, datos que faltan, referencia TC-XXXXXX
+src/limites.ts    límites por visitante y por día (sesiones, mensajes, candidatos); deduplicación por RUC + teléfono o correo
 src/horario.ts    horario comercial de Lima y el texto de cuándo le escriben
 src/persona.ts    nombre y presentación del asistente (variable PERSONA)
 src/syncro.ts     alta del candidato en Syncro por service binding (docs/contrato-syncro.md)
@@ -46,7 +46,7 @@ Todo se despliega desde GitHub Actions; no hace falta Wrangler en ninguna máqui
 
 ## Protección contra bots y abuso
 
-Capas, en orden: Turnstile al abrir sesión → límites por visitante (la IP se guarda solo como hash con sal) → reglas de rate limiting del WAF → filtro de inyección y tope de mensajes por sesión → presupuesto diario y mensual del Worker → el candidato solo se crea con RUC válido y WhatsApp E.164 que el visitante escribió de verdad en el chat (el modelo no puede inventarlos) → deduplicación de 3 días → más de N candidatos por día desde la misma conexión entran marcados «A revisar».
+Capas, en orden: Turnstile al abrir sesión → límites por visitante (la IP se guarda solo como hash con sal) → reglas de rate limiting del WAF → filtro de inyección y tope de mensajes por sesión → presupuesto diario y mensual del Worker → el candidato solo se crea con RUC válido y un teléfono E.164 o un correo que el visitante escribió de verdad en el chat (el modelo no puede inventarlos) → deduplicación de 3 días → más de N candidatos por día desde la misma conexión entran marcados «A revisar».
 
 | Variable (`vars`) | Por defecto | Qué limita |
 |---|---|---|

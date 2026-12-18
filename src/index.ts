@@ -5,7 +5,7 @@ import { aplicarAlcance } from "./alcance";
 import { chat, validarLead } from "./claude";
 import { CRON_INFORME } from "./crons";
 import { checkBudget, estimateCost, guardMessage, recordSpend } from "./guard";
-import { datosParaCandidato, limpiarRuc, normalizarWhatsapp, pedirDatosFaltantes, referenciaDeSesion } from "./datos";
+import { datosParaCandidato, limpiarRuc, normalizarCorreo, normalizarTelefono, pedirDatosFaltantes, referenciaDeSesion } from "./datos";
 import { cuandoLeEscriben, enHorario } from "./horario";
 import { encolarLead } from "./lead";
 import { buscarDuplicado, permitirCandidato, permitirMensaje, permitirSesion, visitante } from "./limites";
@@ -201,7 +201,7 @@ type Enviar = (event: string, data: unknown) => Promise<void>;
 /**
  * Decide qué hacer con la ficha que propuso el modelo. El modelo propone; esto decide:
  *  - aplicarAlcance fija la calificación según la lista acreditada;
- *  - el RUC y el WhatsApp tienen que ser válidos y haber salido de lo que escribió el visitante;
+ *  - el RUC y el dato de contacto (teléfono o correo, basta uno) tienen que ser válidos y haber salido de lo que escribió el visitante;
  *  - si falta algo, el asistente lo vuelve a pedir con un texto fijo y no se registra nada;
  *  - si está completo, se encola para Syncro, mail y planilla, y el visitante ve la referencia.
  * Devuelve el costo extra de la validación con Sonnet.
@@ -209,7 +209,7 @@ type Enviar = (event: string, data: unknown) => Promise<void>;
 export async function procesarLead(env: Env, session: Session, propuesto: Lead, textoModelo: string, send: Enviar): Promise<number> {
   let lead = aplicarAlcance(propuesto);
   let cost = 0;
-  const conContacto = lead.calificacion === "CALIFICA" || (lead.calificacion === "FUERA DE ALCANCE" && Boolean(lead.ruc || lead.whatsapp));
+  const conContacto = lead.calificacion === "CALIFICA" || (lead.calificacion === "FUERA DE ALCANCE" && Boolean(lead.ruc || lead.telefono || lead.correo));
 
   if (!conContacto) {
     session.lead = lead;
@@ -217,12 +217,16 @@ export async function procesarLead(env: Env, session: Session, propuesto: Lead, 
     return 0;
   }
 
-  const dicho = session.messages.filter((m) => m.role === "user").map((m) => m.content.replace(/\D/g, "")).join(" ");
+  const escrito = session.messages.filter((m) => m.role === "user").map((m) => m.content);
+  const dicho = escrito.map((t) => t.replace(/\D/g, "")).join(" ");
+  const dichoTexto = escrito.join(" ").toLowerCase();
   lead.ruc = limpiarRuc(lead.ruc ?? "");
   if (lead.ruc && !dicho.includes(lead.ruc)) lead.ruc = "";
-  const wa = normalizarWhatsapp(lead.whatsapp ?? "") ?? "";
-  lead.whatsapp = wa && dicho.includes(wa.replace(/\D/g, "").slice(-8)) ? wa : "";
-  lead.contacto = lead.whatsapp;
+  const tel = normalizarTelefono(lead.telefono ?? "") ?? "";
+  lead.telefono = tel && dicho.includes(tel.replace(/\D/g, "").slice(-8)) ? tel : "";
+  const correo = normalizarCorreo(lead.correo ?? "") ?? "";
+  lead.correo = correo && dichoTexto.includes(correo) ? correo : "";
+  lead.contacto = lead.telefono || lead.correo || "";
 
   const faltan = datosParaCandidato(lead);
   if (!faltan.ok) {
@@ -246,7 +250,7 @@ export async function procesarLead(env: Env, session: Session, propuesto: Lead, 
 
   session.lead = lead;
   const referencia = referenciaDeSesion(session.id);
-  const duplicadoDe = await buscarDuplicado(env, lead.ruc!, lead.whatsapp!, session.id);
+  const duplicadoDe = await buscarDuplicado(env, lead.ruc!, lead.contacto, session.id);
   const permitido = session.visitante ? await permitirCandidato(env, session.visitante) : true;
   await encolarLead(env, session, lead, session.origen, {
     referencia,
@@ -272,7 +276,7 @@ function agregarAlAsistente(session: Session, texto: string): void {
 // ---------- helpers ----------
 
 function publicLead(l: Lead) {
-  return { empresa: l.empresa, ruc: l.ruc ?? "", equipo: l.equipo, cantidad: l.cantidad, rango: l.rango ?? "", ciudad: l.ciudad, servicio: l.servicio ?? "", nombre: l.nombre, whatsapp: l.whatsapp ?? "" };
+  return { empresa: l.empresa, ruc: l.ruc ?? "", equipo: l.equipo, cantidad: l.cantidad, rango: l.rango ?? "", ciudad: l.ciudad, servicio: l.servicio ?? "", nombre: l.nombre, telefono: l.telefono ?? "", correo: l.correo ?? "" };
 }
 
 function corsHeaders(env: Env, request: Request): Headers {

@@ -33,22 +33,39 @@ const base: Lead = {
 };
 
 describe("procesarLead", () => {
-  it("no acepta un RUC ni un WhatsApp que el visitante no escribió: los pide y no crea nada", async () => {
+  it("no acepta un RUC ni un teléfono que el visitante no escribió: los pide y no crea nada", async () => {
     const { env, session, send, enviados } = armar(["Necesito calibrar un cromatógrafo", "Soy Ana Torres"]);
-    await procesarLead(env, session, { ...base, ruc: "20604183724", whatsapp: "+51987654321" }, "", send);
+    await procesarLead(env, session, { ...base, ruc: "20604183724", telefono: "+51987654321" }, "", send);
     expect(enviados).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledWith("text", { delta: expect.stringContaining("el RUC de su empresa") });
     expect(session.datosRechazados).toBe(1);
   });
 
-  it("con RUC y WhatsApp escritos en el chat registra la solicitud con referencia", async () => {
-    const { env, session, send, enviados } = armar(["Necesito calibrar un cromatógrafo", "RUC 20604183724", "mi whatsapp es 987 654 321"]);
-    await procesarLead(env, session, { ...base, ruc: "20604183724", whatsapp: "987654321" }, "", send);
+  it("con RUC y teléfono escritos en el chat registra la solicitud con referencia", async () => {
+    const { env, session, send, enviados } = armar(["Necesito calibrar un cromatógrafo", "RUC 20604183724", "mi celular es 987 654 321"]);
+    await procesarLead(env, session, { ...base, ruc: "20604183724", telefono: "987654321" }, "", send);
     expect(enviados).toHaveBeenCalledTimes(1);
     const msg = (enviados.mock.calls[0] as unknown as [{ lead: Lead; referencia: string }])[0];
-    expect(msg.lead.whatsapp).toBe("+51987654321");
+    expect(msg.lead.telefono).toBe("+51987654321");
+    expect(msg.lead.contacto).toBe("+51987654321");
     expect(msg.referencia).toBe("TC-A1B2C3");
     expect(send).toHaveBeenCalledWith("registered", expect.objectContaining({ referencia: "TC-A1B2C3" }));
+  });
+
+  it("con RUC y solo un correo escrito en el chat también registra la solicitud", async () => {
+    const { env, session, send, enviados } = armar(["Necesito calibrar un cromatógrafo", "ana.torres@minera.com.pe", "RUC 20604183724"]);
+    await procesarLead(env, session, { ...base, ruc: "20604183724", correo: "Ana.Torres@minera.com.pe" }, "", send);
+    expect(enviados).toHaveBeenCalledTimes(1);
+    const msg = (enviados.mock.calls[0] as unknown as [{ lead: Lead }])[0];
+    expect(msg.lead.correo).toBe("ana.torres@minera.com.pe");
+    expect(msg.lead.telefono).toBe("");
+  });
+
+  it("no acepta un correo que el visitante no escribió", async () => {
+    const { env, session, send, enviados } = armar(["Necesito calibrar un cromatógrafo", "RUC 20604183724"]);
+    await procesarLead(env, session, { ...base, ruc: "20604183724", correo: "ana@minera.com.pe" }, "", send);
+    expect(enviados).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledWith("text", { delta: expect.stringContaining("un número de teléfono o un correo electrónico") });
   });
 
   it("lo que no es calibración cierra sin pedir datos", async () => {

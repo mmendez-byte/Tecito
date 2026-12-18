@@ -59,11 +59,11 @@ export async function permitirCandidato(env: Env, v: string): Promise<boolean> {
 }
 
 /**
- * Deduplicación: el mismo RUC con el mismo WhatsApp en las últimas 72 h es la misma consulta.
+ * Deduplicación: el mismo RUC con el mismo dato de contacto (teléfono o correo) en las últimas 72 h es la misma consulta.
  * Devuelve la sesión anterior si existe; Syncro la usa para sumar la consulta al candidato abierto.
  */
-export async function buscarDuplicado(env: Env, ruc: string, whatsapp: string, sessionId: string): Promise<string | null> {
-  const clave = `dedup:${ruc}:${whatsapp.replace(/\D/g, "")}`;
+export async function buscarDuplicado(env: Env, ruc: string, contacto: string, sessionId: string): Promise<string | null> {
+  const clave = `dedup:${ruc}:${contacto.includes("@") ? contacto.toLowerCase() : contacto.replace(/\D/g, "")}`;
   const previa = await env.METRICS.get(clave);
   await env.METRICS.put(clave, previa ?? sessionId, { expirationTtl: DIA * 3 });
   return previa && previa !== sessionId ? previa : null;

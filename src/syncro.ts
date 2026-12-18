@@ -16,7 +16,8 @@ export interface CandidatoTecito {
   origen: "Tecito";
   creadoEn: string;
   empresa: { ruc: string; razonSocial: string };
-  contacto: { nombre: string; whatsapp: string; cargo: string };
+  /** Trae teléfono, correo o los dos; nunca ninguno. */
+  contacto: { nombre: string; telefono: string; correo: string; cargo: string };
   quePidio: {
     texto: string;
     equipo: string;
@@ -62,7 +63,7 @@ export function construirCandidato(msg: LeadMessage): CandidatoTecito {
     origen: "Tecito",
     creadoEn: msg.timestamp,
     empresa: { ruc: l.ruc ?? "", razonSocial: l.empresa ?? "" },
-    contacto: { nombre: l.nombre ?? "", whatsapp: l.whatsapp ?? "", cargo: l.cargo ?? "" },
+    contacto: { nombre: l.nombre ?? "", telefono: l.telefono ?? "", correo: l.correo ?? "", cargo: l.cargo ?? "" },
     quePidio: {
       texto,
       equipo: l.equipo ?? "",
