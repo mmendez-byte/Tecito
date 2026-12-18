@@ -1,31 +1,737 @@
 {
-  "_nota": "LISTA PROVISORIA. Gómez la reemplaza con el alcance acreditado por INACAL validado con Carmen (TES-57). Cada entrada: equipo tal como lo nombra la gente, sinónimos, magnitud y laboratorio. El Worker compara el equipo que declara el visitante contra 'equipo' y 'sinonimos' (sin tildes, minúsculas, coincidencia parcial).",
+  "_nota": "Lista tomada de la base de conocimiento de Gómez (tesito-conocimiento.md en el Drive de COMPi, 11/12/2026), secciones 2 y 3. 'acreditado' es true solo cuando el equipo figura en el alcance INACAL (sección 3); el resto se calibra sin acreditación según el sitio. Sigue [Para validar] hasta que Carmen confirme con los metrólogos (TES-57). El Worker compara el equipo que declara el visitante contra 'equipo' y 'sinonimos' (sin tildes, minúsculas, coincidencia parcial).",
   "equipos": [
-    { "equipo": "manómetro", "sinonimos": ["manometro", "manómetros", "medidor de presión", "vacuómetro", "manovacuómetro"], "magnitud": "Presión", "laboratorio": "Presión" },
-    { "equipo": "transmisor de presión", "sinonimos": ["transductor de presión", "sensor de presión"], "magnitud": "Presión", "laboratorio": "Presión" },
-    { "equipo": "termómetro", "sinonimos": ["termometro", "termómetro digital", "termómetro de vástago", "termómetro infrarrojo", "pirómetro"], "magnitud": "Temperatura", "laboratorio": "Temperatura" },
-    { "equipo": "termohigrómetro", "sinonimos": ["termohigrometro", "higrómetro", "medidor de humedad"], "magnitud": "Temperatura y humedad", "laboratorio": "Temperatura" },
-    { "equipo": "datalogger", "sinonimos": ["data logger", "registrador de temperatura", "registrador de datos"], "magnitud": "Temperatura y humedad", "laboratorio": "Temperatura" },
-    { "equipo": "termocupla", "sinonimos": ["termopar", "pt100", "rtd", "sensor de temperatura"], "magnitud": "Temperatura", "laboratorio": "Temperatura" },
-    { "equipo": "horno", "sinonimos": ["estufa", "incubadora", "baño termostático", "cámara climática", "refrigeradora", "congeladora", "autoclave"], "magnitud": "Temperatura", "laboratorio": "Temperatura" },
-    { "equipo": "balanza", "sinonimos": ["báscula", "bascula", "balanza analítica", "balanza de precisión"], "magnitud": "Masa", "laboratorio": "Masa" },
-    { "equipo": "pesa", "sinonimos": ["pesas patrón", "masa patrón", "juego de pesas"], "magnitud": "Masa", "laboratorio": "Masa" },
-    { "equipo": "pie de rey", "sinonimos": ["calibrador", "vernier", "calibre"], "magnitud": "Longitud", "laboratorio": "Longitud" },
-    { "equipo": "micrómetro", "sinonimos": ["micrometro", "tornillo micrométrico"], "magnitud": "Longitud", "laboratorio": "Longitud" },
-    { "equipo": "cinta métrica", "sinonimos": ["wincha", "flexómetro", "regla"], "magnitud": "Longitud", "laboratorio": "Longitud" },
-    { "equipo": "multímetro", "sinonimos": ["multimetro", "tester", "multitester"], "magnitud": "Electricidad", "laboratorio": "Electricidad" },
-    { "equipo": "pinza amperimétrica", "sinonimos": ["pinza amperimetrica", "amperímetro de pinza"], "magnitud": "Electricidad", "laboratorio": "Electricidad" },
-    { "equipo": "medidor de aislamiento", "sinonimos": ["megóhmetro", "megohmetro", "megger"], "magnitud": "Electricidad", "laboratorio": "Electricidad" },
-    { "equipo": "telurómetro", "sinonimos": ["telurometro", "medidor de puesta a tierra"], "magnitud": "Electricidad", "laboratorio": "Electricidad" },
-    { "equipo": "torquímetro", "sinonimos": ["torquimetro", "llave de torque", "llave dinamométrica"], "magnitud": "Par torsional", "laboratorio": "Fuerza" },
-    { "equipo": "dinamómetro", "sinonimos": ["dinamometro", "celda de carga", "máquina de ensayo"], "magnitud": "Fuerza", "laboratorio": "Fuerza" },
-    { "equipo": "probeta", "sinonimos": ["pipeta", "bureta", "matraz", "material volumétrico", "micropipeta"], "magnitud": "Volumen", "laboratorio": "Volumen" },
-    { "equipo": "medidor de caudal", "sinonimos": ["caudalímetro", "flujómetro", "rotámetro"], "magnitud": "Caudal", "laboratorio": "Volumen" },
-    { "equipo": "pHmetro", "sinonimos": ["phmetro", "medidor de ph", "conductímetro"], "magnitud": "Fisicoquímica", "laboratorio": "Fisicoquímica" }
+    {
+      "equipo": "balanza",
+      "sinonimos": [
+        "báscula",
+        "bascula",
+        "balanza analítica",
+        "balanza de precisión",
+        "microbalanza",
+        "balanza de plataforma",
+        "balanza colgante",
+        "balanza mecánica",
+        "balanza de joyería"
+      ],
+      "magnitud": "Masa",
+      "laboratorio": "Masa",
+      "acreditado": true
+    },
+    {
+      "equipo": "pesa",
+      "sinonimos": [
+        "pesas",
+        "pesa patrón",
+        "pesas patrón",
+        "masa patrón",
+        "juego de pesas",
+        "masas de valor nominal"
+      ],
+      "magnitud": "Masa",
+      "laboratorio": "Masa",
+      "acreditado": true
+    },
+    {
+      "equipo": "tolva",
+      "sinonimos": [
+        "tolvas"
+      ],
+      "magnitud": "Masa",
+      "laboratorio": "Masa",
+      "acreditado": false
+    },
+    {
+      "equipo": "manómetro",
+      "sinonimos": [
+        "manometro",
+        "manómetros",
+        "medidor de presión",
+        "vacuómetro",
+        "vacuometro",
+        "manovacuómetro",
+        "manovacuometro",
+        "manómetro diferencial"
+      ],
+      "magnitud": "Presión",
+      "laboratorio": "Presión",
+      "acreditado": true
+    },
+    {
+      "equipo": "transmisor de presión",
+      "sinonimos": [
+        "transductor de presión",
+        "sensor de presión",
+        "medidor de presión con salida eléctrica"
+      ],
+      "magnitud": "Presión",
+      "laboratorio": "Presión",
+      "acreditado": true
+    },
+    {
+      "equipo": "barómetro",
+      "sinonimos": [
+        "barometro"
+      ],
+      "magnitud": "Presión",
+      "laboratorio": "Presión",
+      "acreditado": true
+    },
+    {
+      "equipo": "data logger de presión",
+      "sinonimos": [
+        "registrador de presión"
+      ],
+      "magnitud": "Presión",
+      "laboratorio": "Presión",
+      "acreditado": true
+    },
+    {
+      "equipo": "indicador de presión",
+      "sinonimos": [
+        "indicador de presión por simulación"
+      ],
+      "magnitud": "Presión",
+      "laboratorio": "Presión",
+      "acreditado": true
+    },
+    {
+      "equipo": "termómetro",
+      "sinonimos": [
+        "termometro",
+        "termómetro digital",
+        "termómetro analógico",
+        "termómetro de vástago",
+        "termómetro de líquido en vidrio",
+        "termómetro infrarrojo",
+        "pirómetro",
+        "pirometro",
+        "termómetro ambiental"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": true
+    },
+    {
+      "equipo": "horno",
+      "sinonimos": [
+        "estufa",
+        "incubadora",
+        "mufla",
+        "cámara climática",
+        "cámara ambiental",
+        "refrigeradora",
+        "congeladora",
+        "medio isotermo"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": true
+    },
+    {
+      "equipo": "autoclave",
+      "sinonimos": [
+        "autoclaves"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": true
+    },
+    {
+      "equipo": "baño termostático",
+      "sinonimos": [
+        "baño térmico",
+        "horno de pozo seco",
+        "pozo seco"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": true
+    },
+    {
+      "equipo": "indicador de temperatura",
+      "sinonimos": [
+        "termocupla",
+        "termopar",
+        "pt100",
+        "rtd",
+        "sensor de temperatura"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": true
+    },
+    {
+      "equipo": "datalogger",
+      "sinonimos": [
+        "data logger",
+        "registrador de temperatura",
+        "registrador de datos"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": false
+    },
+    {
+      "equipo": "equipo de termofusión",
+      "sinonimos": [
+        "máquina de soldar extrusora",
+        "plancha polifusora",
+        "soldadura cuña"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": false
+    },
+    {
+      "equipo": "psicrómetro",
+      "sinonimos": [
+        "psicrometro"
+      ],
+      "magnitud": "Temperatura",
+      "laboratorio": "Temperatura",
+      "acreditado": false
+    },
+    {
+      "equipo": "termohigrómetro",
+      "sinonimos": [
+        "termohigrometro",
+        "higrómetro",
+        "higrometro",
+        "medidor de humedad ambiental"
+      ],
+      "magnitud": "Humedad",
+      "laboratorio": "Humedad",
+      "acreditado": true
+    },
+    {
+      "equipo": "medidor de humedad de madera",
+      "sinonimos": [
+        "xilohigrómetro"
+      ],
+      "magnitud": "Humedad",
+      "laboratorio": "Humedad",
+      "acreditado": false
+    },
+    {
+      "equipo": "torquímetro",
+      "sinonimos": [
+        "torquimetro",
+        "llave de torque",
+        "llave dinamométrica",
+        "herramienta dinamométrica"
+      ],
+      "magnitud": "Par torsional",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": true
+    },
+    {
+      "equipo": "prensa de concreto",
+      "sinonimos": [
+        "máquina de concreto",
+        "máquina de ensayo uniaxial",
+        "máquina de compresión",
+        "prensa"
+      ],
+      "magnitud": "Fuerza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": true
+    },
+    {
+      "equipo": "celda de carga",
+      "sinonimos": [
+        "anillo de carga",
+        "dinamómetro",
+        "dinamometro"
+      ],
+      "magnitud": "Fuerza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "máquina de ensayo",
+      "sinonimos": [
+        "máquina de fuerza",
+        "máquina de tracción",
+        "equipo triaxial",
+        "equipo de corte directo",
+        "compresión inconfinada",
+        "carga puntual",
+        "equipo lambe"
+      ],
+      "magnitud": "Fuerza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "durómetro",
+      "sinonimos": [
+        "durometro",
+        "barcol",
+        "durómetro shore",
+        "durómetro leeb"
+      ],
+      "magnitud": "Dureza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "esclerómetro",
+      "sinonimos": [
+        "esclerometro",
+        "martillo schmidt"
+      ],
+      "magnitud": "Dureza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "multiplicador de torque",
+      "sinonimos": [
+        "pistola de torque"
+      ],
+      "magnitud": "Par torsional",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "penetrómetro de fruta",
+      "sinonimos": [
+        "penetrometro"
+      ],
+      "magnitud": "Fuerza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "tensiómetro para geomembrana",
+      "sinonimos": [],
+      "magnitud": "Fuerza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "mesa vibratoria",
+      "sinonimos": [],
+      "magnitud": "Fuerza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "compactador automático de asfalto",
+      "sinonimos": [
+        "automático de asfaltos"
+      ],
+      "magnitud": "Fuerza",
+      "laboratorio": "Fuerza y Torque",
+      "acreditado": false
+    },
+    {
+      "equipo": "multímetro",
+      "sinonimos": [
+        "multimetro",
+        "tester",
+        "multitester",
+        "voltímetro",
+        "voltimetro",
+        "amperímetro",
+        "amperimetro",
+        "óhmetro"
+      ],
+      "magnitud": "Electricidad",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "pinza amperimétrica",
+      "sinonimos": [
+        "pinza amperimetrica",
+        "amperímetro de pinza"
+      ],
+      "magnitud": "Electricidad",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "medidor de aislamiento",
+      "sinonimos": [
+        "megóhmetro",
+        "megohmetro",
+        "megger"
+      ],
+      "magnitud": "Electricidad",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "telurómetro",
+      "sinonimos": [
+        "telurometro",
+        "medidor de puesta a tierra"
+      ],
+      "magnitud": "Electricidad",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "luxómetro",
+      "sinonimos": [
+        "luxometro"
+      ],
+      "magnitud": "Fotometría",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "sonómetro",
+      "sinonimos": [
+        "sonometro",
+        "decibelímetro",
+        "decibelimetro"
+      ],
+      "magnitud": "Acústica",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "tacómetro",
+      "sinonimos": [
+        "tacometro"
+      ],
+      "magnitud": "Tiempo y frecuencia",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "cronómetro",
+      "sinonimos": [
+        "cronometro",
+        "temporizador"
+      ],
+      "magnitud": "Tiempo y frecuencia",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "centrífuga",
+      "sinonimos": [
+        "centrifuga"
+      ],
+      "magnitud": "Tiempo y frecuencia",
+      "laboratorio": "Electricidad",
+      "acreditado": true
+    },
+    {
+      "equipo": "anemómetro",
+      "sinonimos": [
+        "anemometro"
+      ],
+      "magnitud": "Velocidad de aire",
+      "laboratorio": "Electricidad",
+      "acreditado": false
+    },
+    {
+      "equipo": "pie de rey",
+      "sinonimos": [
+        "calibrador vernier",
+        "vernier",
+        "calibre"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "micrómetro",
+      "sinonimos": [
+        "micrometro",
+        "tornillo micrométrico"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "reloj comparador",
+      "sinonimos": [
+        "comparador",
+        "palpador"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "cinta métrica",
+      "sinonimos": [
+        "wincha",
+        "flexómetro",
+        "cinta pi"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "regla",
+      "sinonimos": [
+        "regla metálica",
+        "regla graduada"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "tamiz",
+      "sinonimos": [
+        "tamices"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "medidor de espesores",
+      "sinonimos": [
+        "medidor de espesores por ultrasonido",
+        "medidor de espesor",
+        "ultrasonido"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "microscopio de medida",
+      "sinonimos": [],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "nivel de precisión",
+      "sinonimos": [],
+      "magnitud": "Ángulo",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": true
+    },
+    {
+      "equipo": "goniómetro",
+      "sinonimos": [
+        "goniometro",
+        "escuadra"
+      ],
+      "magnitud": "Ángulo",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "distanciómetro láser",
+      "sinonimos": [
+        "distanciometro",
+        "odómetro",
+        "odometro"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "rugosímetro",
+      "sinonimos": [
+        "rugosimetro"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "profundímetro",
+      "sinonimos": [
+        "profundimetro"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "viga benkelman",
+      "sinonimos": [],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "vibrómetro",
+      "sinonimos": [
+        "vibrometro"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "aparato de vicat",
+      "sinonimos": [
+        "vicat"
+      ],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "galga de soldadura",
+      "sinonimos": [],
+      "magnitud": "Longitud",
+      "laboratorio": "Longitud y Ángulo",
+      "acreditado": false
+    },
+    {
+      "equipo": "medidor de pH",
+      "sinonimos": [
+        "phmetro",
+        "ph-metro",
+        "peachímetro",
+        "peachimetro"
+      ],
+      "magnitud": "Potenciometría",
+      "laboratorio": "Química y Volumen",
+      "acreditado": true
+    },
+    {
+      "equipo": "conductímetro",
+      "sinonimos": [
+        "conductimetro",
+        "medidor de conductividad"
+      ],
+      "magnitud": "Conductimetría",
+      "laboratorio": "Química y Volumen",
+      "acreditado": true
+    },
+    {
+      "equipo": "detector de gases",
+      "sinonimos": [
+        "detector multigas",
+        "analizador de gases",
+        "detector de oxígeno",
+        "analizador de oxígeno",
+        "detector de o2",
+        "detector de co",
+        "detector de h2s",
+        "detector de metano",
+        "detector de ch4",
+        "detector de co2"
+      ],
+      "magnitud": "Concentración de gases",
+      "laboratorio": "Química y Volumen",
+      "acreditado": true
+    },
+    {
+      "equipo": "material volumétrico",
+      "sinonimos": [
+        "probeta",
+        "pipeta",
+        "bureta",
+        "matraz",
+        "fiola",
+        "picnómetro",
+        "picnometro",
+        "micropipeta",
+        "pipeta de pistón"
+      ],
+      "magnitud": "Volumen",
+      "laboratorio": "Química y Volumen",
+      "acreditado": true
+    },
+    {
+      "equipo": "medidor volumétrico",
+      "sinonimos": [
+        "serafín",
+        "serafin",
+        "medida de 5 galones"
+      ],
+      "magnitud": "Volumen",
+      "laboratorio": "Química y Volumen",
+      "acreditado": true
+    },
+    {
+      "equipo": "espectrofotómetro",
+      "sinonimos": [
+        "espectrofotometro"
+      ],
+      "magnitud": "Fotometría",
+      "laboratorio": "Química y Volumen",
+      "acreditado": true
+    },
+    {
+      "equipo": "viscosímetro",
+      "sinonimos": [
+        "viscosimetro"
+      ],
+      "magnitud": "Viscosidad",
+      "laboratorio": "Química y Volumen",
+      "acreditado": false
+    },
+    {
+      "equipo": "densímetro",
+      "sinonimos": [
+        "densimetro"
+      ],
+      "magnitud": "Densidad",
+      "laboratorio": "Química y Volumen",
+      "acreditado": false
+    },
+    {
+      "equipo": "alcoholímetro",
+      "sinonimos": [
+        "alcoholimetro"
+      ],
+      "magnitud": "Concentración",
+      "laboratorio": "Química y Volumen",
+      "acreditado": false
+    },
+    {
+      "equipo": "medidor de cloro",
+      "sinonimos": [
+        "medidor de cloro libre"
+      ],
+      "magnitud": "Concentración",
+      "laboratorio": "Química y Volumen",
+      "acreditado": false
+    },
+    {
+      "equipo": "dispensador",
+      "sinonimos": [
+        "dispensadores"
+      ],
+      "magnitud": "Volumen",
+      "laboratorio": "Química y Volumen",
+      "acreditado": false
+    },
+    {
+      "equipo": "olla washington",
+      "sinonimos": [],
+      "magnitud": "Presión",
+      "laboratorio": "Química y Volumen",
+      "acreditado": false
+    }
   ],
   "fuera_de_alcance": [
-    { "patron": "ensayo|análisis|analisis|muestra|laboratorio clínico|microbiolog", "motivo": "NO ES CALIBRACIÓN", "respuesta": "Test & Control hace calibración de equipos de medición, no ensayos ni análisis de muestras." },
-    { "patron": "certificaci[oó]n (iso|de personas|de sistemas)|auditor[ií]a", "motivo": "NO ES CALIBRACIÓN", "respuesta": "No certificamos sistemas ni personas; calibramos equipos bajo acreditación INACAL." },
-    { "patron": "reparaci[oó]n|arreglar|está roto|esta roto|no enciende", "motivo": "EQUIPO INOPERATIVO", "respuesta": "La calibración requiere que el equipo funcione. Si está dañado, primero conviene repararlo." }
+    {
+      "patron": "an[aá]lisis (de (agua|muestras?|alimentos|suelos?)|microbiol|qu[ií]mico)|ensayos? (de|sobre) (muestras?|materiales|piezas)|ensayos? de laboratorio|laboratorio cl[ií]nico|microbiolog",
+      "motivo": "NO ES CALIBRACIÓN",
+      "respuesta": "Test & Control calibra instrumentos de medición; los ensayos y análisis de muestras o de piezas los realiza un laboratorio de ensayo acreditado."
+    },
+    {
+      "patron": "certificaci[oó]n (iso|de personas|de sistemas|de calidad)|certificar(nos|me)? (en|con) (la )?iso",
+      "motivo": "NO ES CALIBRACIÓN",
+      "respuesta": "No certificamos sistemas de gestión ni personas; calibramos instrumentos de medición con acreditación INACAL."
+    },
+    {
+      "patron": "est[aá] roto|no enciende|no prende|arreglar",
+      "motivo": "EQUIPO INOPERATIVO",
+      "respuesta": "Para calibrar, el equipo tiene que funcionar. Si está dañado, primero conviene repararlo."
+    }
   ]
 }

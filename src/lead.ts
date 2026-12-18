@@ -14,14 +14,21 @@ export function linkWhatsapp(env: Env, lead: Lead): string {
   return `https://wa.me/${env.WHATSAPP_NUMBER}?text=${encodeURIComponent(textoWhatsapp(lead))}`;
 }
 
-/** Encola el lead para que el consumidor escriba planilla, mail y conversión. */
-export async function encolarLead(env: Env, session: Session, lead: Lead, origen: Origen): Promise<void> {
+/** Encola el lead para que el consumidor dé de alta el candidato en Syncro y mande el mail y la planilla. */
+export async function encolarLead(
+  env: Env,
+  session: Session,
+  lead: Lead,
+  origen: Origen,
+  extra: Pick<LeadMessage, "referencia" | "fueraDeHorario" | "duplicadoDe" | "revisar"> = {},
+): Promise<void> {
   const msg: LeadMessage = {
     sessionId: session.id,
     timestamp: new Date().toISOString(),
     lead,
     origen,
     whatsappText: textoWhatsapp(lead),
+    ...extra,
   };
   await env.LEADS.send(msg);
 }

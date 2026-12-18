@@ -29,6 +29,9 @@
 .tc-bubble img, .tc-bubble svg { width: 36px; height: 36px; border-radius: 50%; background: #fff; }
 .tc-bubble .tc-bubble-label { white-space: nowrap; }
 @media (max-width: 640px) { .tc-bubble .tc-bubble-label { display: none; } .tc-bubble { padding: 8px; } }
+/* Conversación empezada y ventana cerrada: la burbuja dice que se retoma, también en celular. */
+#tecito-root.tc-cont .tc-bubble .tc-bubble-label { display: inline; }
+@media (max-width: 640px) { #tecito-root.tc-cont .tc-bubble { padding: 8px 14px 8px 8px; } }
 
 /* Ventana */
 .tc-window {
@@ -94,3 +97,11 @@
 
 .tc-footer { text-align: center; font-size: 12px; color: var(--tc-muted); padding: 6px 0 10px; background: var(--tc-bg); }
 .tc-turnstile { padding: 8px 12px; background: var(--tc-bg); }
+
+/* Solicitud registrada (reemplaza al botón de WhatsApp cuando el asistente es la vía de cotización) */
+#tecito-root .tc-registered { margin: 8px 0; padding: 14px 16px; border: 1px solid #c9d6e6; border-left: 4px solid #0b3c6e; border-radius: 10px; background: #f5f8fc; color: #1c2a3a; }
+#tecito-root .tc-registered-title { font-weight: 700; margin-bottom: 8px; color: #0b3c6e; }
+#tecito-root .tc-registered dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 10px; font-size: 14px; }
+#tecito-root .tc-registered dt { color: #5a6b80; }
+#tecito-root .tc-registered dd { margin: 0; font-weight: 600; }
+#tecito-root .tc-registered p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }

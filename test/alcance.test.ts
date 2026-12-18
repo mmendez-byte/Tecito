@@ -23,9 +23,11 @@ describe("buscarEnAlcance", () => {
     expect(buscarEnAlcance("Manometros de 0 a 10 bar")?.laboratorio).toBe("Presión");
     expect(buscarEnAlcance("pinza amperimetrica")?.laboratorio).toBe("Electricidad");
     expect(buscarEnAlcance("data logger")?.laboratorio).toBe("Temperatura");
+    expect(buscarEnAlcance("espectrofotómetro")?.laboratorio).toBe("Química y Volumen");
+    expect(buscarEnAlcance("prensa hidráulica")?.laboratorio).toBe("Fuerza y Torque");
   });
   it("devuelve null para equipos desconocidos", () => {
-    expect(buscarEnAlcance("espectrofotómetro")).toBeNull();
+    expect(buscarEnAlcance("sismógrafo")).toBeNull();
     expect(buscarEnAlcance("")).toBeNull();
   });
 });
@@ -46,7 +48,7 @@ describe("aplicarAlcance", () => {
     expect(l.motivo).toBe("");
   });
   it("fuerza FUERA DE ALCANCE aunque el modelo haya dicho CALIFICA", () => {
-    const l = aplicarAlcance({ ...base, equipo: "espectrofotómetro", resumen: "calibrar espectrofotómetro" });
+    const l = aplicarAlcance({ ...base, equipo: "sismógrafo", resumen: "calibrar sismógrafo" });
     expect(l.calificacion).toBe("FUERA DE ALCANCE");
     expect(l.motivo).toBe("EQUIPO FUERA DE ALCANCE");
   });
@@ -61,6 +63,10 @@ describe("aplicarAlcance", () => {
   });
   it("corrige un FUERA DE ALCANCE equivocado del modelo si el equipo sí está", () => {
     const l = aplicarAlcance({ ...base, equipo: "termohigrómetro", calificacion: "FUERA DE ALCANCE", motivo: "EQUIPO FUERA DE ALCANCE", resumen: "" });
+    expect(l.calificacion).toBe("CALIFICA");
+  });
+  it("mencionar una auditoría no saca al lead del alcance", () => {
+    const l = aplicarAlcance({ ...base, equipo: "balanzas", resumen: "tenemos auditoría ISO 9001 en marzo" });
     expect(l.calificacion).toBe("CALIFICA");
   });
 });
